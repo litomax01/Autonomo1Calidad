@@ -1,0 +1,434 @@
+﻿@model ActividadAutonoma.Models.PokemonDetail
+
+@{
+    ViewData["Title"] = Model.Name;
+    string GetTypeColor(string type)
+    {
+        var typeColors = new Dictionary<string, string>
+        {
+            {"normal", "#B8B08D"}, {"fire", "#E76F51"}, {"water", "#457B9D"},
+            {"electric", "#E9C46A"}, {"grass", "#6A994E"}, {"ice", "#8ECAE6"},
+            {"fighting", "#BC4749"}, {"poison", "#9C89B8"}, {"ground", "#C08552"},
+            {"flying", "#A8DADC"}, {"psychic", "#D62878"}, {"bug", "#7CB518"},
+            {"rock", "#A68A64"}, {"ghost", "#6D597A"}, {"dragon", "#4361EE"},
+            {"dark", "#4A4E69"}, {"steel", "#7D8597"}, {"fairy", "#F4A6C1"}
+        };
+        return typeColors.ContainsKey(type) ? typeColors[type] : "#2A9D8F";
+    }
+}
+
+<div class="pokemon-page-wrapper py-5">
+    <div class="container">
+        <div class="hero-header text-center mb-5">
+            <span class="pokemon-number">Registro #@Model.Id.ToString("000")</span>
+            <h1 class="pokemon-title text-capitalize">@Model.Name</h1>
+            <p class="pokemon-subtitle">Panel informativo del Pokémon</p>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+
+            <!-- COLUMNA IZQUIERDA -->
+            <div class="col-lg-5">
+                <div class="panel-card image-panel">
+                    <div class="panel-body p-4 text-center">
+
+                        <div class="image-stage mb-4">
+                            <img src="@Model.Sprites?.Front_Default"
+                                 class="img-fluid pokemon-main-img"
+                                 id="mainPokemonImage" />
+                        </div>
+
+                        <h5 class="section-title mb-3">Galería de sprites</h5>
+
+                        <div class="thumbs-wrapper d-flex flex-wrap justify-content-center gap-3">
+                            @if (!string.IsNullOrEmpty(Model.Sprites?.Front_Default))
+                            {
+                                <button type="button" class="thumb-btn" onclick="changeImage('@Model.Sprites.Front_Default')">
+                                    <img src="@Model.Sprites.Front_Default" class="pokemon-thumb" />
+                                </button>
+                            }
+                            @if (!string.IsNullOrEmpty(Model.Sprites?.Back_Default))
+                            {
+                                <button type="button" class="thumb-btn" onclick="changeImage('@Model.Sprites.Back_Default')">
+                                    <img src="@Model.Sprites.Back_Default" class="pokemon-thumb" />
+                                </button>
+                            }
+                            @if (!string.IsNullOrEmpty(Model.Sprites?.Front_Shiny))
+                            {
+                                <button type="button" class="thumb-btn" onclick="changeImage('@Model.Sprites.Front_Shiny')">
+                                    <img src="@Model.Sprites.Front_Shiny" class="pokemon-thumb" />
+                                </button>
+                            }
+                            @if (!string.IsNullOrEmpty(Model.Sprites?.Back_Shiny))
+                            {
+                                <button type="button" class="thumb-btn" onclick="changeImage('@Model.Sprites.Back_Shiny')">
+                                    <img src="@Model.Sprites.Back_Shiny" class="pokemon-thumb" />
+                                </button>
+                            }
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- COLUMNA DERECHA -->
+            <div class="col-lg-7">
+                <div class="panel-card info-panel h-100">
+                    <div class="panel-body p-4 p-lg-5">
+
+                        <!-- RESUMEN PROFESIONAL -->
+                        <div class="section-block mb-4">
+                            <h5 class="section-title mb-3">Resumen general</h5>
+
+                            <div class="professional-summary">
+                                <div class="summary-item">
+                                    <span class="summary-label">Nombre</span>
+                                    <span class="summary-value text-capitalize">@Model.Name</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="summary-label">Código</span>
+                                    <span class="summary-value">#@Model.Id.ToString("000")</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="summary-label">Altura</span>
+                                    <span class="summary-value">@(Model.Height / 10.0)m</span>
+                                </div>
+                                <div class="summary-item">
+                                    <span class="summary-label">Peso</span>
+                                    <span class="summary-value">@(Model.Weight / 10.0)kg</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- TIPOS -->
+                        <div class="section-block mb-4">
+                            <h5 class="section-title">Tipos</h5>
+                            <div class="d-flex flex-wrap gap-2 mt-3">
+                                @foreach (var t in Model.Types)
+                                {
+                                    <span class="type-pill text-capitalize"
+                                          style="background: @GetTypeColor(t.Type.Name);">
+                                        @t.Type.Name
+                                    </span>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- ESTADISTICAS EN TABLA / LISTA -->
+                        <div class="section-block mb-4">
+                            <h5 class="section-title mb-3">Estadísticas base</h5>
+
+                            <div class="stats-table">
+                                @foreach (var s in Model.Stats)
+                                {
+                                    <div class="stats-row">
+                                        <div class="stats-name text-capitalize">@s.Stat.Name</div>
+                                        <div class="stats-value">@s.Base_Stat</div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+
+                        <!-- HABILIDADES -->
+                        @if (Model.Abilities != null && Model.Abilities.Count > 0)
+                        {
+                            <div class="section-block mb-4">
+                                <h5 class="section-title">Habilidades</h5>
+                                <div class="d-flex flex-wrap gap-2 mt-3">
+                                    @foreach (var a in Model.Abilities)
+                                    {
+                                        <span class="ability-chip text-capitalize">@a.Ability.Name</span>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        <div class="text-center mt-5">
+                            <a href="@Url.Action("Index", "Poke")" class="btn back-btn px-4 py-2">
+                                Regresar
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function changeImage(src) {
+            document.getElementById('mainPokemonImage').src = src;
+        }
+    </script>
+}
+
+<style>
+    body {
+        background:
+            radial-gradient(circle at top left, rgba(233, 196, 106, 0.22), transparent 26%),
+            radial-gradient(circle at bottom right, rgba(42, 157, 143, 0.18), transparent 24%),
+            linear-gradient(135deg, #fffaf2 0%, #fef6ec 45%, #f3f7f6 100%);
+        color: #2f3e46;
+        min-height: 100vh;
+    }
+
+    .pokemon-page-wrapper {
+        min-height: 100vh;
+    }
+
+    .hero-header {
+        position: relative;
+    }
+
+    .pokemon-number {
+        display: inline-block;
+        background: #fff3d6;
+        color: #9c6644;
+        padding: 8px 18px;
+        border-radius: 999px;
+        font-size: 0.9rem;
+        letter-spacing: .8px;
+        margin-bottom: 12px;
+        border: 1px solid #f1dca7;
+        font-weight: 700;
+    }
+
+    .pokemon-title {
+        font-size: 3rem;
+        font-weight: 800;
+        letter-spacing: .6px;
+        color: #264653;
+        margin-bottom: 8px;
+    }
+
+    .pokemon-subtitle {
+        color: #6b7a80;
+        margin-bottom: 0;
+        font-size: 1rem;
+    }
+
+    .panel-card {
+        background: rgba(255, 255, 255, 0.94);
+        border: 1px solid #ebe3d5;
+        border-radius: 30px;
+        box-shadow: 0 16px 36px rgba(86, 98, 107, 0.10);
+        overflow: hidden;
+    }
+
+    .panel-body {
+        position: relative;
+        z-index: 1;
+    }
+
+    .info-panel {
+        height: 100%;
+    }
+
+    .image-panel {
+        position: sticky;
+        top: 20px;
+    }
+
+    .section-title {
+        font-weight: 800;
+        color: #264653;
+        letter-spacing: 0.3px;
+        margin-bottom: 0;
+    }
+
+    .section-block {
+        padding: 20px 22px;
+        background: #fffdf8;
+        border: 1px solid #f0e8da;
+        border-radius: 22px;
+    }
+
+    .professional-summary {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .summary-item {
+        background: linear-gradient(135deg, #fef6ec, #f4fbfa);
+        border: 1px solid #ece3d4;
+        border-radius: 18px;
+        padding: 16px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .summary-label {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: #7b8a8f;
+        text-transform: uppercase;
+        letter-spacing: .6px;
+    }
+
+    .summary-value {
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: #1f3b4d;
+    }
+
+    .type-pill {
+        color: #ffffff;
+        padding: 10px 18px;
+        border-radius: 999px;
+        font-size: 0.9rem;
+        font-weight: 700;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+        border: 2px solid rgba(255,255,255,0.45);
+    }
+
+    .stats-table {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .stats-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 16px;
+        background: #ffffff;
+        border: 1px solid #ede6da;
+        border-radius: 16px;
+        transition: all 0.25s ease;
+    }
+
+    .stats-row:hover {
+        background: #fff8ef;
+        border-color: #dcc9ac;
+    }
+
+    .stats-name {
+        color: #5f6f76;
+        font-size: 0.95rem;
+        font-weight: 700;
+    }
+
+    .stats-value {
+        min-width: 60px;
+        text-align: center;
+        background: linear-gradient(135deg, #2a9d8f, #e76f51);
+        color: #fff;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-weight: 800;
+        font-size: 0.92rem;
+    }
+
+    .ability-chip {
+        background: linear-gradient(135deg, #e9f5f2, #fff2dc);
+        color: #2f5249;
+        padding: 10px 16px;
+        border-radius: 14px;
+        font-size: 0.9rem;
+        border: 1px solid #dbe9e4;
+        font-weight: 700;
+    }
+
+    .image-stage {
+        background: linear-gradient(180deg, #fff7ea 0%, #eef7f5 100%);
+        border-radius: 24px;
+        padding: 28px;
+        border: 1px solid #ede3d4;
+        min-height: 320px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .pokemon-main-img {
+        max-height: 260px;
+        object-fit: contain;
+        filter: drop-shadow(0 12px 16px rgba(102, 102, 102, 0.18));
+        transition: transform 0.3s ease;
+    }
+
+    .pokemon-main-img:hover {
+        transform: scale(1.06);
+    }
+
+    .thumb-btn {
+        background: #fffdf8;
+        border: 1px solid #eadfce;
+        border-radius: 18px;
+        padding: 10px;
+        width: 74px;
+        height: 74px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.25s ease;
+    }
+
+    .thumb-btn:hover {
+        transform: translateY(-3px) scale(1.04);
+        background: #fff5e8;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+        border-color: #d8c3a5;
+    }
+
+    .pokemon-thumb {
+        width: 48px;
+        height: 48px;
+        object-fit: contain;
+    }
+
+    .back-btn {
+        background: linear-gradient(135deg, #2a9d8f, #e76f51);
+        border: none;
+        border-radius: 14px;
+        color: #fff;
+        font-weight: 700;
+        transition: all 0.25s ease;
+    }
+
+    .back-btn:hover {
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(42, 157, 143, 0.18);
+    }
+
+    @@media (max-width: 991px) {
+        .image-panel {
+            position: static;
+        }
+
+        .pokemon-title {
+            font-size: 2.2rem;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .pokemon-title {
+            font-size: 1.9rem;
+        }
+
+        .professional-summary {
+            grid-template-columns: 1fr;
+        }
+
+        .image-stage {
+            min-height: 260px;
+        }
+
+        .stats-row {
+            flex-direction: column;
+            gap: 8px;
+            align-items: flex-start;
+        }
+
+        .stats-value {
+            align-self: flex-end;
+        }
+    }
+</style>

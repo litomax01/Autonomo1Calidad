@@ -1,0 +1,366 @@
+﻿@model ActividadAutonoma.Models.ListaOriginal
+
+@{
+    ViewData["Title"] = "Pokémon";
+    int currentPage = ViewData["Page"] != null ? (int)ViewData["Page"] : 1;
+    int totalPages = ViewData["TotalPages"] != null ? (int)ViewData["TotalPages"] : 1;
+
+    int startPage = Math.Max(1, currentPage - 2);
+    int endPage = Math.Min(totalPages, startPage + 4);
+
+    if (endPage - startPage < 4 && startPage > 1)
+    {
+        startPage = Math.Max(1, endPage - 4);
+    }
+}
+
+<div class="pokemon-list-wrapper py-5">
+    <div class="container">
+
+        <div class="list-header text-center mb-5">
+            <span class="header-chip">Base Pokémon</span>
+            <h2 class="main-title mb-2">Directorio de criaturas</h2>
+            <p class="header-subtitle mb-0">Selecciona un Pokémon y consulta su información detallada</p>
+        </div>
+
+        <div class="row g-4">
+            @foreach (var pokemon in Model.Results)
+            {
+                <div class="col-sm-6 col-md-4 col-lg-3">
+                    <div class="pokemon-card h-100">
+                        <div class="card-accent"></div>
+
+                        <div class="pokemon-image-box">
+                            <div class="image-ring">
+                                <img src="https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/@(GetPokemonId(pokemon.Url)).png"
+                                     class="pokemon-image"
+                                     alt="@pokemon.Name" />
+                            </div>
+                        </div>
+
+                        <div class="pokemon-card-body text-center">
+                            <div class="pokemon-id">
+                                Registro @GetPokemonId(pokemon.Url).ToString("000")
+                            </div>
+
+                            <h5 class="pokemon-name text-capitalize">@pokemon.Name</h5>
+
+                            <div class="card-divider"></div>
+
+                            <a href="@Url.Action("Detalles", "Poke", new { id = GetPokemonId(pokemon.Url) })"
+                               class="details-btn">
+                                Abrir detalles
+                            </a>
+                        </div>
+
+                        <div class="card-footer-soft"></div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @if (totalPages > 1)
+        {
+            <nav aria-label="Page navigation" class="mt-5">
+                <ul class="pagination custom-pagination justify-content-center flex-wrap">
+
+                    <li class="page-item @(currentPage == 1 ? "disabled" : "")">
+                        <a class="page-link"
+                           href="@Url.Action("Index", "Poke", new { page = currentPage - 1 })">
+                            &laquo;
+                        </a>
+                    </li>
+
+                    @if (startPage > 1)
+                    {
+                        <li class="page-item">
+                            <a class="page-link" href="@Url.Action("Index", "Poke", new { page = 1 })">1</a>
+                        </li>
+
+                        @if (startPage > 2)
+                        {
+                            <li class="page-item disabled">
+                                <span class="page-link">...</span>
+                            </li>
+                        }
+                    }
+
+                    @for (int i = startPage; i <= endPage; i++)
+                    {
+                        <li class="page-item @(i == currentPage ? "active" : "")">
+                            <a class="page-link" href="@Url.Action("Index", "Poke", new { page = i })">@i</a>
+                        </li>
+                    }
+
+                    @if (endPage < totalPages)
+                    {
+                        @if (endPage < totalPages - 1)
+                        {
+                            <li class="page-item disabled">
+                                <span class="page-link">...</span>
+                            </li>
+                        }
+
+                        <li class="page-item">
+                            <a class="page-link" href="@Url.Action("Index", "Poke", new { page = totalPages })">@totalPages</a>
+                        </li>
+                    }
+
+                    <li class="page-item @(currentPage == totalPages ? "disabled" : "")">
+                        <a class="page-link"
+                           href="@Url.Action("Index", "Poke", new { page = currentPage + 1 })">
+                            &raquo;
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        }
+
+    </div>
+</div>
+
+<style>
+    body {
+        background:
+            radial-gradient(circle at top left, rgba(45, 212, 191, 0.16), transparent 28%),
+            radial-gradient(circle at bottom right, rgba(251, 146, 60, 0.18), transparent 24%),
+            linear-gradient(135deg, #f7fffd 0%, #eefbf7 50%, #fff8ef 100%);
+        min-height: 100vh;
+        color: #1f2937;
+    }
+
+    .pokemon-list-wrapper {
+        min-height: 100vh;
+    }
+
+    .list-header {
+        max-width: 720px;
+        margin: 0 auto;
+    }
+
+    .header-chip {
+        display: inline-block;
+        padding: 9px 18px;
+        border-radius: 999px;
+        background: #dffaf4;
+        border: 1px solid #9fe8d8;
+        color: #0f766e;
+        font-size: 0.9rem;
+        font-weight: 700;
+        letter-spacing: .6px;
+        margin-bottom: 14px;
+    }
+
+    .main-title {
+        font-size: 2.7rem;
+        font-weight: 800;
+        color: #0f766e;
+        letter-spacing: 0.3px;
+    }
+
+    .header-subtitle {
+        color: #6b7280;
+        font-size: 1rem;
+    }
+
+    .pokemon-card {
+        position: relative;
+        background: rgba(255, 255, 255, 0.97);
+        border: 1px solid #d9f3ec;
+        border-radius: 30px;
+        overflow: hidden;
+        box-shadow: 0 16px 30px rgba(15, 118, 110, 0.08);
+        transition: transform 0.30s ease, box-shadow 0.30s ease, border-color 0.30s ease;
+        height: 100%;
+    }
+
+    .pokemon-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 22px 38px rgba(249, 115, 22, 0.14);
+        border-color: #fdba74;
+    }
+
+    .card-accent {
+        height: 10px;
+        background: linear-gradient(90deg, #14b8a6, #f59e0b, #f97316);
+    }
+
+    .pokemon-image-box {
+        min-height: 210px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 26px 22px 18px 22px;
+        background: linear-gradient(180deg, #f4fffb 0%, #fffaf2 100%);
+    }
+
+    .image-ring {
+        width: 150px;
+        height: 150px;
+        border-radius: 50%;
+        background:
+            radial-gradient(circle at center, #ffffff 0%, #fdfaf3 62%, #e8faf5 100%);
+        border: 2px dashed #b9e9dc;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: inset 0 0 0 8px rgba(255,255,255,0.65);
+        transition: transform 0.30s ease, border-color 0.30s ease;
+    }
+
+    .pokemon-card:hover .image-ring {
+        transform: scale(1.04);
+        border-color: #fdba74;
+    }
+
+    .pokemon-image {
+        height: 120px;
+        object-fit: contain;
+        transition: transform 0.3s ease, filter 0.3s ease;
+        filter: drop-shadow(0 10px 14px rgba(15, 118, 110, 0.12));
+    }
+
+    .pokemon-card:hover .pokemon-image {
+        transform: scale(1.08);
+    }
+
+    .pokemon-card-body {
+        padding: 8px 18px 24px 18px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .pokemon-id {
+        display: inline-block;
+        font-size: 0.82rem;
+        color: #c2410c;
+        background: #fff1e6;
+        border: 1px solid #fed7aa;
+        padding: 6px 12px;
+        border-radius: 999px;
+        margin-bottom: 14px;
+        font-weight: 700;
+    }
+
+    .pokemon-name {
+        color: #134e4a;
+        font-weight: 800;
+        margin-bottom: 14px;
+        font-size: 1.15rem;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .card-divider {
+        width: 56px;
+        height: 4px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #14b8a6, #f97316);
+        margin: 0 auto 18px auto;
+        opacity: 0.8;
+    }
+
+    .details-btn {
+        display: inline-block;
+        text-decoration: none;
+        background: #ffffff;
+        color: #0f766e;
+        padding: 10px 22px;
+        border-radius: 14px;
+        font-weight: 800;
+        transition: all 0.25s ease;
+        border: 2px solid #bfe9df;
+        box-shadow: 0 8px 14px rgba(20, 184, 166, 0.08);
+    }
+
+    .details-btn:hover {
+        color: #c2410c;
+        background: #fffaf2;
+        border-color: #fdba74;
+        transform: translateY(-2px);
+        box-shadow: 0 14px 24px rgba(249, 115, 22, 0.12);
+    }
+
+    .card-footer-soft {
+        height: 16px;
+        background: linear-gradient(180deg, rgba(255,255,255,0), rgba(223,250,244,0.45));
+    }
+
+    .custom-pagination .page-item {
+        margin: 4px;
+    }
+
+    .custom-pagination .page-link {
+        background: #ffffff;
+        color: #0f766e;
+        border: 1px solid #cfeee6;
+        border-radius: 14px !important;
+        min-width: 46px;
+        text-align: center;
+        transition: all 0.25s ease;
+        font-weight: 700;
+        box-shadow: 0 4px 10px rgba(15, 118, 110, 0.04);
+    }
+
+    .custom-pagination .page-link:hover {
+        background: #ecfdf5;
+        color: #c2410c;
+        border-color: #fdba74;
+    }
+
+    .custom-pagination .page-item.active .page-link {
+        background: linear-gradient(135deg, #14b8a6, #f97316);
+        color: #ffffff;
+        border-color: transparent;
+        box-shadow: 0 10px 18px rgba(20, 184, 166, 0.18);
+    }
+
+    .custom-pagination .page-item.disabled .page-link {
+        background: #f8fafc;
+        color: #9ca3af;
+        border-color: #e5e7eb;
+    }
+
+    @@media (max-width: 768px) {
+        .main-title {
+            font-size: 2rem;
+        }
+
+        .pokemon-image-box {
+            min-height: 185px;
+        }
+
+        .image-ring {
+            width: 132px;
+            height: 132px;
+        }
+
+        .pokemon-image {
+            height: 108px;
+        }
+    }
+
+    @@media (max-width: 576px) {
+        .main-title {
+            font-size: 1.75rem;
+        }
+
+        .header-subtitle {
+            font-size: 0.95rem;
+        }
+
+        .pokemon-name {
+            min-height: auto;
+        }
+    }
+</style>
+
+@functions {
+    private int GetPokemonId(string url)
+    {
+        var parts = url.TrimEnd('/').Split('/');
+        return int.Parse(parts[^1]);
+    }
+}
